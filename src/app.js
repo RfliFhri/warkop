@@ -66,6 +66,63 @@ document.addEventListener("alpine:init", () => {
   });
 });
 
+// form validation
+const checkoutBtn = document.querySelector(".checkout-btn");
+checkoutBtn.disabled = true;
+
+const form = document.querySelector("#checkoutForm");
+form.addEventListener("keyup", function () {
+  for (let i = 0; i < form.elements.length; i++) {
+    if (form.elements[i].value.length !== 0) {
+      checkoutBtn.classList.remove("disabled");
+      checkoutBtn.classList.add("disabled");
+    } else {
+      return false;
+    }
+  }
+  checkoutBtn.disabled = false;
+  checkoutBtn.classList.remove("disabled");
+});
+
+// form action
+checkoutBtn.addEventListener("click", async function (e) {
+  e.preventDefault();
+  const formData = new FormData(form);
+  const data = new URLSearchParams(formData);
+  const objData = Object.fromEntries(data);
+  // const message = formatMessage(objData);
+  // window.open(
+  //   "https://wa.me/6285155391422?text=" + encodeURIComponent(message)
+  // );
+
+  // minta transaction token dngn fetch / ajax
+  try {
+    const response = await fetch("php/placeOrder.php", {
+      method: "POST",
+      body: data,
+    });
+    const token = await response.text();
+    window.snap.pay(token);
+  } catch (err) {
+    console.log(err.message);
+  }
+});
+
+// format pesan wa
+const formatMessage = (obj) => {
+  return `Data Customer
+    Nama: ${obj.name}
+    Email: ${obj.email}
+    No Hp: ${obj.phone}
+  Data pesanan
+    ${JSON.parse(obj.items).map(
+      (item) => `${item.name} (${item.quantity} x ${rupiah(item.total)}) \n`
+    )}
+  Total: ${rupiah(obj.total)}
+  Terimakasih
+  `;
+};
+
 // konfersi Mata uang
 const rupiah = (number) => {
   return new Intl.NumberFormat("id-ID", {
